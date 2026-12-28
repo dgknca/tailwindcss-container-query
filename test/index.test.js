@@ -197,3 +197,21 @@ it('should create a named container query at-rule', () => {
     `)
   })
 })
+
+it('uses max-width for configured, arbitrary and named widths when requested', () => {
+  const config = {
+    ...defaultOptions,
+    content: [{ raw: '<div class="cq-w-22:block cq-w-[238px]:block cq-w-sidebar-22:block cq-h-22:block"></div>' }],
+    theme: {
+      containerQueryWidth: 'max',
+      containerName: { sidebar: 'sidebar' },
+    },
+  }
+
+  return run('@tailwind utilities;', config).then(({ css }) => {
+    expect(css).toContain('@container (max-width: 352px)')
+    expect(css).toContain('@container (max-width: 238px)')
+    expect(css).toContain('@container sidebar (max-width: 352px)')
+    expect(css).toContain('@container (min-height: 352px)')
+  })
+})

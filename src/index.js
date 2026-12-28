@@ -4,6 +4,7 @@ const containerQuery = plugin(
   function ({ addUtilities, addVariant, matchVariant, theme, variants, e, postcss }) {
     const containerType = theme('containerType')
     const containerQuery = theme('containerQuery')
+    const widthFeature = theme('containerQueryWidth') === 'max' ? 'max-width' : 'min-width'
     const containerName = theme('containerName')
 
     addUtilities(
@@ -36,12 +37,12 @@ const containerQuery = plugin(
       'cq-h': (queryValue) => `@container (min-height: ${queryValue})`,
     })
     matchVariant({
-      'cq-w': (queryValue) => `@container (min-width: ${queryValue})`,
+      'cq-w': (queryValue) => `@container (${widthFeature}: ${queryValue})`,
     })
 
     Object.entries(containerQuery).map(([key, value]) => {
       return addVariant(`cq-w-${key}`, ({ container, separator }) => {
-        const cqRule = postcss.atRule({ name: 'container', params: `(min-width: ${value})` })
+        const cqRule = postcss.atRule({ name: 'container', params: `(${widthFeature}: ${value})` })
         cqRule.append(container.nodes)
         container.append(cqRule)
         cqRule.walkRules(rule => {
@@ -53,7 +54,7 @@ const containerQuery = plugin(
     Object.entries(containerQuery).map(([queryName, queryValue]) => {
       return Object.entries(containerName).map(([nameKey, nameValue]) => {
         return addVariant(`cq-w-${nameKey}-${queryName}`, ({ container, separator }) => {
-          const cqRule = postcss.atRule({ name: 'container', params: `${nameValue} (min-width: ${queryValue})` })
+          const cqRule = postcss.atRule({ name: 'container', params: `${nameValue} (${widthFeature}: ${queryValue})` })
           cqRule.append(container.nodes)
           container.append(cqRule)
           cqRule.walkRules(rule => {
